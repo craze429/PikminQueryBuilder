@@ -4,33 +4,39 @@ const notButton = document.getElementById('notButton');
 const andButton = document.getElementById('andButton');
 const orButton = document.getElementById('orButton');
 const clearButton = document.getElementById('clearButton');
+const queryLanguageSelect = document.getElementById('query-language');
 const displayTextbox = document.getElementById('displayTextbox');
 const toastNotification = document.getElementById('toast-notification');
 
 // 初始化變數
 const initialDefaultText = "";
-let textToCopyContent = initialDefaultText; // 儲存要複製的文字內容
+let query = initialDefaultText; // 保留原始繁中關鍵字，只在顯示與複製時轉換
+let queryLanguage = DEFAULT_QUERY_LANGUAGE;
 let nextConnector = null; // 儲存下一個連接詞 ('&' 或 '|')
 let isNotActive = false; // 標記 "不是" 功能是否啟用
 let toastTimeout = null; // 用於避免 Toast 計時器互相干擾
 
 // 更新顯示文字框內容
 function updateDisplayTextBox() {
-  displayTextbox.value = textToCopyContent;
+  displayTextbox.value = localizeQuery(query, queryLanguage);
 }
 
 // 儲存狀態到 localStorage
 function saveState() {
-  localStorage.setItem('copyflow_text', textToCopyContent);
+  localStorage.setItem('copyflow_text', query);
   localStorage.setItem('copyflow_connector', nextConnector ?? '');
   localStorage.setItem('copyflow_not', isNotActive ? '1' : '0');
 }
 
 // 從 localStorage 讀取並還原狀態
 function loadState() {
+  const savedLanguage = localStorage.getItem('copyflow_query_language');
+  if (isQueryLanguage(savedLanguage)) queryLanguage = savedLanguage;
+  queryLanguageSelect.value = queryLanguage;
+
   const savedText = localStorage.getItem('copyflow_text');
   if (savedText !== null) {
-    textToCopyContent = savedText;
+    query = savedText;
     nextConnector = localStorage.getItem('copyflow_connector') || null;
     isNotActive = localStorage.getItem('copyflow_not') === '1';
   }
@@ -68,19 +74,8 @@ function handleContentButtonClick(newText) {
     isNotActive = false; // 重置 "不是" 狀態
   }
 
-  // 判斷是否需要連接詞
-  if (nextConnector) {
-    // 如果已有內容，則附加連接詞和新文字
-    if (textToCopyContent === initialDefaultText || textToCopyContent === '') {
-      textToCopyContent = textToAdd;
-    } else {
-      textToCopyContent += nextConnector + textToAdd;
-    }
-    nextConnector = null; // 重置連接詞狀態
-  } else {
-    // 沒有連接詞，直接設定新內容
-    textToCopyContent = textToAdd;
-  }
+  query = nextConnector && query ? query + nextConnector + textToAdd : textToAdd;
+  nextConnector = null;
 
   updateDisplayTextBox(); // 更新顯示文字框
   saveState(); // 儲存狀態
@@ -89,6 +84,12 @@ function handleContentButtonClick(newText) {
 // 初始化時從 localStorage 還原狀態，再更新顯示文字框
 loadState();
 updateDisplayTextBox();
+
+queryLanguageSelect.addEventListener('change', function () {
+  queryLanguage = this.value;
+  localStorage.setItem('copyflow_query_language', queryLanguage);
+  updateDisplayTextBox();
+});
 
 // 為所有帶有 data-text 屬性的按鈕綁定點擊事件
 const buttons = document.querySelectorAll('[data-text]');
@@ -118,7 +119,7 @@ orButton.addEventListener('click', function () {
 
 // 「清除」按鈕事件監聽器
 clearButton.addEventListener('click', function () {
-  textToCopyContent = initialDefaultText;
+  query = initialDefaultText;
   nextConnector = null;
   isNotActive = false;
   updateDisplayTextBox();
@@ -240,15 +241,16 @@ document.addEventListener('keydown', function (event) {
 
 // 「複製內容到剪貼簿」按鈕事件監聽器
 copyButton.addEventListener('click', function () {
+  const textToCopy = displayTextbox.value;
   // 檢查內容是否為空或僅包含空白
-  if (!textToCopyContent || textToCopyContent.trim() === "") {
+  if (textToCopy.trim() === "") {
     showToast('沒有內容可以複製！');
     return; // 不執行後續的複製操作
   }
 
-  navigator.clipboard.writeText(textToCopyContent)
+  navigator.clipboard.writeText(textToCopy)
     .then(() => {
-      showToast('內容 「' + textToCopyContent + '」 已成功複製到剪貼簿！');
+      showToast('內容 「' + textToCopy + '」 已成功複製到剪貼簿！');
     })
     .catch(err => {
       console.error('無法複製文字: ', err);
