@@ -16,7 +16,16 @@
     <div class="container">
         <h1>Pikmin Bloom 搜尋字串產生器</h1>
         <p>點擊按鈕選擇皮克敏的狀態、種類 (包括顏色、羽翅、岩石) 或標籤，來組合您的 Pikmin Bloom 搜尋字串。完成後複製到遊戲中使用。</p>
-        <textarea id="displayTextbox" rows="1" cols="50" readonly></textarea>
+        <div class="query-language">
+            <label for="query-language">搜尋字串語言</label>
+            <select id="query-language" aria-describedby="query-language-hint">
+                <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
+                <option value="en" lang="en">English</option>
+                <option value="ja" lang="ja">日本語</option>
+            </select>
+            <small id="query-language-hint">請選擇與 Pikmin Bloom 遊戲內設定相同的語言。</small>
+        </div>
+        <textarea id="displayTextbox" aria-label="搜尋字串" rows="1" cols="50" readonly></textarea>
 
         <div class="button-grid">
             <button id="setLeafTextButton" data-text="葉子">葉子</button>
@@ -81,6 +90,7 @@
 
     <div id="toast-notification" class="toast" style="display:none;"></div>
 
+    <script src="query-languages.js" defer></script>
     <script src="script.js" defer></script>
     <script>
         if ('serviceWorker' in navigator) {

@@ -1,10 +1,11 @@
-const CACHE_VERSION = '2.3';
+const CACHE_VERSION = '2.4';
 const CURRENT_CACHE_NAME = `pikmin-cache-v${CACHE_VERSION}`;
 
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './style.css',
+  './query-languages.js',
   './script.js',
   './manifest.json',
   './favicon.ico',
